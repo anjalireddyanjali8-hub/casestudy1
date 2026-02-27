@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartRetail – Retail Store</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#f4f6f8;
+}
+nav{
+  background:#2a9d8f;
+  color:white;
+  padding:12px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+nav a{
+  color:white;
+  text-decoration:none;
+  margin:0 8px;
+  font-weight:bold;
+}
+nav a:hover{text-decoration:underline}
+button{
+  padding:8px 12px;
+  border:none;
+  background:#e9c46a;
+  cursor:pointer;
+  border-radius:4px;
+}
+.container{padding:20px}
+.hidden{display:none}
+
+.card{
+  background:white;
+  padding:15px;
+  margin:10px;
+  border-radius:6px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.1);
+  display:inline-block;
+  width:220px;
+  vertical-align:top;
+}
+
+footer{
+  background:#264653;
+  color:white;
+  text-align:center;
+  padding:15px;
+  margin-top:30px;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:8px;
+  margin:6px 0;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  border:1px solid #ccc;
+  padding:8px;
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div><b>🛍 SmartRetail</b></div>
+  <div>
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#" onclick="showPage('products')">Products</a>
+    <a href="#" onclick="showPage('cart')">Cart</a>
+    <a href="#" onclick="showPage('about')">About</a>
+    <a href="#" onclick="showPage('contact')">Contact</a>
+    <a href="#" id="loginLink" onclick="showPage('login')">Login</a>
+    <a href="#" id="signupLink" onclick="showPage('signup')">Signup</a>
+    <button id="logoutBtn" class="hidden" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="container" id="home">
+  <h2>Welcome to SmartRetail</h2>
+  <p>Fresh groceries at best prices.</p>
+  <div class="card">🍎 Fruits</div>
+  <div class="card">🥕 Vegetables</div>
+  <div class="card">🌾 Millets</div>
+  <div class="card">🌶 Spices</div>
+</div>
+
+<!-- SIGNUP -->
+<div class="container hidden" id="signup">
+  <h2>Signup</h2>
+  <input id="sname" placeholder="Full Name">
+  <input id="semail" placeholder="Email">
+  <input id="spass" type="password" placeholder="Password">
+  <input id="scpass" type="password" placeholder="Confirm Password">
+  <button onclick="signup()">Register</button>
+  <p id="smsg"></p>
+</div>
+
+<!-- LOGIN -->
+<div class="container hidden" id="login">
+  <h2>Login</h2>
+  <input id="lemail" placeholder="Email">
+  <input id="lpass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p id="lmsg"></p>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container hidden" id="products">
+  <h2>Products</h2>
+  <input placeholder="Search product" onkeyup="searchProduct(this.value)">
+  <select onchange="filterCategory(this.value)">
+    <option value="">All Categories</option>
+    <option>Fruits</option>
+    <option>Vegetables</option>
+    <option>Spices</option>
+    <option>Millets</option>
+  </select>
+  <div id="productList"></div>
+</div>
+
+<!-- CART -->
+<div class="container hidden" id="cart">
+  <h2>Cart</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="cartTable"></tbody>
+  </table>
+  <h3 id="bill"></h3>
+</div>
+
+<!-- ABOUT -->
+<div class="container hidden" id="about">
+  <h2>About Us</h2>
+  <p>SmartRetail provides quality groceries since 2015.</p>
+</div>
+
+<!-- CONTACT -->
+<div class="container hidden" id="contact">
+  <h2>Contact</h2>
+  <input id="cname" placeholder="Name">
+  <input id="cemail" placeholder="Email">
+  <textarea id="cmsg" placeholder="Message"></textarea>
+  <button onclick="contact()">Send</button>
+  <p id="cstatus"></p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>📍 Hyderabad | 📞 8688363353 | ✉ anjalireddyanjali8@gmail.com</p>
+  <p>© 2026 SmartRetail</p>
+</footer>
+
+<script>
+let products=[
+ {name:"Apple",price:120,cat:"Fruits"},
+ {name:"Banana",price:60,cat:"Fruits"},
+ {name:"Tomato",price:40,cat:"Vegetables"},
+ {name:"Chilli Powder",price:180,cat:"Spices"},
+ {name:"Ragi",price:90,cat:"Millets"}
+];
+
+function showPage(id){
+ document.querySelectorAll('.container').forEach(d=>d.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+
+function signup(){
+ if(!sname.value||!semail.value||spass.value!==scpass.value){
+   smsg.innerText="Invalid details";
+   return;
+ }
+ localStorage.setItem("user",
+ JSON.stringify({name:sname.value,email:semail.value,pass:spass.value}));
+ smsg.innerText="Signup successful";
+}
+
+function login(){
+ let u=JSON.parse(localStorage.getItem("user"));
+ if(u && lemail.value===u.email && lpass.value===u.pass){
+   localStorage.setItem("login","yes");
+   toggleAuth();
+   showPage("home");
+ } else lmsg.innerText="Invalid Login";
+}
+
+function logout(){
+ localStorage.removeItem("login");
+ toggleAuth();
+ showPage("home");
+}
+
+function toggleAuth(){
+ let l=localStorage.getItem("login");
+ loginLink.style.display=signupLink.style.display=l?"none":"inline";
+ logoutBtn.classList.toggle("hidden",!l);
+}
+
+function loadProducts(list=products){
+ productList.innerHTML="";
+ list.forEach((p,i)=>{
+   productList.innerHTML+=`
+   <div class="card">
+     <h4>${p.name}</h4>
+     <p>₹${p.price}</p>
+     <p>${p.cat}</p>
+     <button onclick="addToCart(${i})">Add to Cart</button>
+   </div>`;
+ });
+}
+
+function searchProduct(val){
+ loadProducts(products.filter(p=>p.name.toLowerCase().includes(val.toLowerCase())));
+}
+
+function filterCategory(cat){
+ loadProducts(cat?products.filter(p=>p.cat===cat):products);
+}
+
+function addToCart(i){
+ let cart=JSON.parse(localStorage.getItem("cart")||"[]");
+ cart.push({...products[i],qty:1});
+ localStorage.setItem("cart",JSON.stringify(cart));
+ showCart();
+ alert("Added to cart");
+}
+
+function showCart(){
+ let cart=JSON.parse(localStorage.getItem("cart")||"[]");
+ cartTable.innerHTML="";
+ let total=0;
+ cart.forEach((c,i)=>{
+   let t=c.price*c.qty;
+   total+=t;
+   cartTable.innerHTML+=`
+   <tr>
+    <td>${c.name}</td>
+    <td>${c.price}</td>
+    <td>${c.qty}</td>
+    <td>${t}</td>
+    <td><button onclick="removeItem(${i})">Remove</button></td>
+   </tr>`;
+ });
+ bill.innerText="Total Amount: ₹"+total;
+}
+
+function removeItem(i){
+ let cart=JSON.parse(localStorage.getItem("cart"));
+ cart.splice(i,1);
+ localStorage.setItem("cart",JSON.stringify(cart));
+ showCart();
+}
+
+function contact(){
+ if(!cname.value||!cemail.value){
+   cstatus.innerText="Invalid details";
+   return;
+ }
+ cstatus.innerText="Message sent successfully";
+}
+
+toggleAuth();
+loadProducts();
+showCart();
+</script>
+
+</body>
+</html>
